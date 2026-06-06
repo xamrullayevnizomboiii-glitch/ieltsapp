@@ -65,33 +65,21 @@ export function useAudioPlayback() {
         const cleanText = cleanTextForSpeech(text)
         const utterance = new SpeechSynthesisUtterance(cleanText)
 
-        const muhammadVoice =
-          voices.find(v => v.name === 'Google UK English Male') ||
-          voices.find(v => v.name === 'Microsoft George - English (United Kingdom)') ||
-          voices.find(v => v.name === 'Daniel') ||
-          voices.find(v => v.lang === 'en-GB' && !v.localService) ||
-          voices.find(v => v.lang === 'en-GB') ||
-          voices.find(v => v.lang === 'en-US' && v.name.toLowerCase().includes('male')) ||
-          voices.find(v => v.lang.startsWith('en'))
-
-        const ahmadVoice =
-          voices.find(v => v.name.includes('David')) ||
-          voices.find(v => v.name.includes('Mark')) ||
-          voices.find(v => v.name.includes('Guy')) ||
-          voices.find(v => v.name === 'Alex') ||
-          voices.find(v => v.lang === 'en-US' && v.name.toLowerCase().includes('male')) ||
-          voices.find(v => v.name === 'Google UK English Male') ||
-          voices.find(v => v.lang === 'en-US') ||
-          voices.find(v => v.lang.startsWith('en'))
+        const ukMale = voices.find(v => v.name.includes('UK English Male') || v.name.includes('George') || v.name.includes('Daniel'))
+        const usMale = voices.find(v => v.name.includes('David') || v.name.includes('Mark') || v.name.includes('Guy') || (v.lang === 'en-US' && v.name.toLowerCase().includes('male')))
+        const anyMale = voices.find(v => v.name.toLowerCase().includes('male')) || ukMale || usMale
+        
+        // Agar kompyuter/telefonda faqat 1 ta inglizcha ovoz bo'lsa
+        const fallback = voices.find(v => v.lang.includes('en')) || voices[0]
 
         if (examinerId === 'ahmad') {
-          utterance.voice = ahmadVoice || muhammadVoice || null
-          utterance.rate = 0.92
-          utterance.pitch = 0.85 // Erkak kishi ovozi yo'g'onroq bo'lishi uchun
+          utterance.voice = usMale || anyMale || fallback
+          utterance.rate = 0.95
+          utterance.pitch = 0.6 // Juda yo'g'on va qalin erkak ovozi
         } else {
-          utterance.voice = muhammadVoice || ahmadVoice || null
+          utterance.voice = ukMale || anyMale || fallback
           utterance.rate = 0.88
-          utterance.pitch = 0.95
+          utterance.pitch = 1.1 // Oddiyroq erkak ovozi
         }
 
         utterance.volume = 1.0
